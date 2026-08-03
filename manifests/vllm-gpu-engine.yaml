@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-inference-platform-deployment
+  namespace: airtel-aiops-platform
+  labels:
+    app.kubernetes.io/name: vllm-inference-engine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vllm-engine-node
+  template:
+    metadata:
+      labels:
+        app: vllm-engine-node
+      annotations:
+        # Registers the pod metrics loop automatically with Prometheus
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      volumes:
+        # 1. High-Performance Shared Memory Volume
+        - name: host-shared-memory
+          emptyDir:
+            medium: Memory
+            sizeLimit: "4Gi" # Shared RAM mapping to accelerate multi-GPU tensor speeds
+        # 2. Local Model Persistence Cache Volume
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: faiss-storage-pvc
+      containers:
+        - name: vllm-container
+          image: vllm/vllm-openai:latest
+          imagePullPolicy: IfNotPresent
+          args: [
+            "vllm serve mistralai/Mistral-7B-Instruct-v0.3 \
+             --gpu-memory-utilization 0.90 \
+             --max-model-len 4096 \
+             --enable-chunked-prefill true \
+             --max-num-batched-tokens 2048"
+          ]
+          ports:
+            - containerPort: 8000
+              name: http-api
+          resources:
+            requests:
+              cpu: "8"
+              memory: "16Gi"
+              nvidia.com/gpu: "1" # Instructs the K8s GPU device plugin to allocate an isolated card
+            limits:
+              cpu: "12"
+              memory: "32Gi"
+              nvidia.com/gpu: "1" # Enforces an absolute single whole GPU constraint
+          volumeMounts:
+            - name: host-shared-memory
+              mountPath: /dev/shm
+            - name: model-cache
+              mountPath: /root/.cache/huggingface
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 45
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 15

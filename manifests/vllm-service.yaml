@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-model-service
+  namespace: airtel-aiops-platform
+  labels:
+    app: vllm-engine-node
+spec:
+  type: ClusterIP # Restricts network access to the internal cluster perimeter
+  ports:
+    - port: 8000
+      targetPort: http-api
+      name: http-traffic
+      protocol: TCP
+  selector:
+    app: vllm-engine-node

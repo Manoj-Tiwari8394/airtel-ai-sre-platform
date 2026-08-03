@@ -1,0 +1,19 @@
+# =====================================================================
+# Airtel Enterprise AIOps Architecture Parameters Specification
+# =====================================================================
+
+telemetry:
+  mlflow_tracking_uri: "http://127.0.0.1:5000"
+  experiment_name: "Airtel_Africa_Autonomous_SRE"
+
+model:
+  engine_endpoint: "http://127.0.0.1:8000/v1"
+  model_name: "mistralai/Mistral-7B-Instruct-v0.3"
+  embedding_name: "all-MiniLM-L6-v2"
+  temperature_reasoning: 0.1
+  temperature_audit: 0.0
+
+vector_store:
+  chunk_size: 200
+  chunk_overlap: 30
+  index_path: "data/index/faiss_sre.index"

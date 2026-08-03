@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: airtel-aiops-platform
+  labels:
+    tier: enterprise-core
+    security: sovereign-data-restricted
+    monitoring-target: active

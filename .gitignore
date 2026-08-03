@@ -1,0 +1,14 @@
+# System Runtime Artifacts
+__pycache__/
+*.pyc
+.k8s-env/
+.pytest_cache/
+
+# Local Data Cache Targets (Tracked via external Object Store boundaries)
+data/raw/
+data/index/
+mlruns/
+mlflow.db
+
+# Environmental Secrets
+.env
